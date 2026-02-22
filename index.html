@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Grand Complication — Gemini Horology Edition</title>
+    <style>
+        :root {
+            --rose-gold: linear-gradient(135deg, #e7b9a5 0%, #b87333 40%, #8e583e 60%, #f4d0c2 100%);
+            --ruby: radial-gradient(circle at 30% 30%, #ff1e56, #800000);
+            --glow: 0 0 35px rgba(184, 115, 51, 0.4);
+            --bolt-metal: linear-gradient(145deg, #777, #eee 50%, #444);
+        }
+
+        body {
+            margin: 0; height: 100vh; display: flex; align-items: center; 
+            justify-content: center; background: #000; overflow: hidden;
+            perspective: 1200px;
+        }
+
+        /* 3D Case */
+        .watch-case {
+            width: 440px; height: 440px;
+            background: conic-gradient(from 180deg, #b87333, #e7b9a5, #8e583e, #f4d0c2, #b87333);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 120px 180px -40px #000, inset 0 2px 10px rgba(255,255,255,0.4);
+            border: 2px solid #5a3821;
+            position: relative;
+            transform: rotateX(15deg) rotateY(-5deg);
+        }
+
+        .bezel-bolt {
+            position: absolute; width: 14px; height: 14px;
+            background: var(--bolt-metal);
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.7);
+            z-index: 5;
+        }
+
+        .mainplate {
+            position: absolute; width: 375px; height: 375px;
+            background: #020202; border-radius: 50%;
+            box-shadow: inset 0 0 110px #000;
+            overflow: hidden; border: 10px solid #111;
+        }
+
+        /* Unique Logo & Branding */
+        .brand-container {
+            position: absolute; top: 75px; width: 100%; text-align: center;
+            z-index: 10; pointer-events: none;
+        }
+        .brand-text {
+            fill: #b87333; font-family: 'Cinzel', serif; font-size: 14px;
+            letter-spacing: 4px; font-weight: bold; text-transform: uppercase;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,1));
+        }
+        .monogram {
+            position: absolute; top: 120px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 40px; border: 1.5px solid #b87333;
+            border-radius: 5px; opacity: 0.8;
+            display: flex; align-items: center; justify-content: center;
+            color: #b87333; font-family: serif; font-size: 18px;
+            animation: float 4s infinite ease-in-out;
+        }
+
+        @keyframes float { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -10px); } }
+
+        /* The Mechanics */
+        .gear {
+            position: absolute;
+            background: repeating-conic-gradient(from 0deg, #121212 0deg 10deg, #2a1a10 10deg 20deg);
+            border-radius: 50%; border: 1px solid #3d2518; opacity: 0.75;
+        }
+
+        .light-sweep {
+            position: absolute; width: 250%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,235,225,0.18), transparent);
+            transform: rotate(45deg);
+            animation: sweep 4s infinite ease-in-out;
+            z-index: 10; pointer-events: none;
+        }
+
+        @keyframes sweep {
+            0% { transform: translate(-150%, -150%) rotate(45deg); }
+            100% { transform: translate(150%, 150%) rotate(45deg); }
+        }
+
+        .tourbillon {
+            position: absolute; width: 130px; height: 130px;
+            bottom: 35px; left: 50%; transform: translateX(-50%);
+            border: 3px solid #b87333; border-radius: 50%;
+            z-index: 2; box-shadow: var(--glow);
+        }
+        .balance-wheel {
+            width: 100%; height: 100%;
+            border-top: 5px solid #f4d0c2; border-radius: 50%;
+            animation: oscillate 0.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+        }
+
+        @keyframes oscillate { from { transform: rotate(-50deg); } to { transform: rotate(50deg); } }
+
+        .jewel {
+            position: absolute; width: 22px; height: 22px;
+            background: var(--ruby); border-radius: 50%;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 110; border: 2px solid #000;
+            animation: jewel-pulse 1.2s infinite ease-in-out;
+        }
+
+        @keyframes jewel-pulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 30, 86, 0.4); filter: brightness(1); }
+            50% { box-shadow: 0 0 25px rgba(255, 30, 86, 0.8); filter: brightness(1.4); }
+        }
+
+        .hand {
+            position: absolute; bottom: 50%; left: 50%;
+            transform-origin: 50% 100%; z-index: 100;
+            filter: drop-shadow(0 10px 12px rgba(0,0,0,0.9));
+        }
+        .hour { width: 14px; height: 110px; background: #fff; clip-path: polygon(50% 0%, 100% 100%, 50% 88%, 0% 100%); }
+        .min { width: 10px; height: 160px; background: #eee; clip-path: polygon(50% 0%, 100% 100%, 50% 92%, 0% 100%); }
+        .sec { width: 2px; height: 185px; background: #ff3333; box-shadow: 0 0 20px #ff3333; }
+
+        .numeral {
+            position: absolute; width: 100%; height: 100%;
+            text-align: center; font-family: 'Times New Roman', serif;
+            font-size: 28px; color: #8e583e; padding: 18px; box-sizing: border-box;
+            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .glass {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, rgba(200,200,255,0.06) 100%);
+            border-radius: 50%; z-index: 200; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="watch-case" id="watchCase">
+    <div class="mainplate" id="plate">
+        <div class="light-sweep"></div>
+        <div class="glass"></div>
+        
+        <div class="brand-container">
+            <svg viewBox="0 0 400 100">
+                <path id="curve" d="M 100,80 A 100,100 0 0,1 300,80" fill="transparent"/>
+                <text class="brand-text">
+                    <textPath href="#curve" startOffset="50%" text-anchor="middle">GEMINI HOROLOGY</textPath>
+                </text>
+            </svg>
+        </div>
+        <div class="monogram">UNIQUE DESIGNS</div>
+
+        <div id="g1" class="gear" style="width:280px; height:280px; top:-70px; left:-70px;"></div>
+        <div id="g2" class="gear" style="width:200px; height:200px; bottom:20px; right:-20px;"></div>
+        
+        <div class="tourbillon">
+            <div class="balance-wheel"></div>
+        </div>
+
+        <div id="hour" class="hand hour"></div>
+        <div id="min" class="hand min"></div>
+        <div id="sec" class="hand sec"></div>
+        <div class="jewel"></div>
+    </div>
+</div>
+
+<script>
+    const plate = document.getElementById('plate');
+    const watchCase = document.getElementById('watchCase');
+
+    for (let i = 0; i < 8; i++) {
+        const bolt = document.createElement('div');
+        bolt.className = 'bezel-bolt';
+        const angle = (i * 45) - 90; 
+        const radius = 202; 
+        const x = Math.cos(angle * Math.PI / 180) * radius;
+        const y = Math.sin(angle * Math.PI / 180) * radius;
+        bolt.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg)`;
+        watchCase.appendChild(bolt);
+    }
+
+    const numerals = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    numerals.forEach((num, i) => {
+        const el = document.createElement('div');
+        el.className = 'numeral';
+        el.style.transform = `rotate(${i * 30}deg)`;
+        el.innerHTML = num;
+        plate.appendChild(el);
+    });
+
+    function engine() {
+        const now = new Date();
+        const ms = now.getMilliseconds();
+        const s = now.getSeconds() + ms / 1000;
+        const m = now.getMinutes() + s / 60;
+        const h = (now.getHours() % 12) + m / 60;
+
+        document.getElementById('sec').style.transform = `translateX(-50%) rotate(${s * 6}deg)`;
+        document.getElementById('min').style.transform = `translateX(-50%) rotate(${m * 6}deg)`;
+        document.getElementById('hour').style.transform = `translateX(-50%) rotate(${h * 30}deg)`;
+
+        document.getElementById('g1').style.transform = `rotate(${h * 90}deg)`;
+        document.getElementById('g2').style.transform = `rotate(${-h * 240}deg)`;
+
+        requestAnimationFrame(engine);
+    }
+    engine();
+</script>
+
+</body>
+</html>
